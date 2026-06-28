@@ -1,197 +1,248 @@
 # Deployment Guide - ARIA Web IDE
 
-This guide explains how to deploy ARIA Web IDE using a mixed architecture:
-- **Frontend**: Vercel (static site)
-- **Backend**: Railway (Express + Socket.io)
-- **ChromaDB**: Railway (vector database)
+This guide explains how to deploy ARIA Web IDE using Firebase:
+- **Frontend**: Firebase Hosting (static site)
+- **Backend**: Firebase Functions (serverless)
+- **Database**: Firestore (NoSQL database)
+- **Vector Storage**: Firestore (for now, can migrate to dedicated vector DB later)
 
 ## Prerequisites
 
-- GitHub account with repository: https://github.com/rudirudolfnel-sudo/DevanteIDE
-- Vercel account (free tier)
-- Railway account (free tier available)
+- GitHub account with repository: https://github.com/rudirudolfnel-sudo/FRONTEND_ORIGIN
+- Firebase account (free tier available)
+- Node.js 18+ installed
+- Firebase CLI installed: `npm install -g firebase-tools`
 - All API keys configured
 
-## Step 1: Deploy Backend + ChromaDB to Railway
+## Step 1: Create Firebase Project
 
-### 1.1 Create Railway Account
-1. Go to https://railway.app
-2. Sign up with GitHub
-3. Click "New Project" → "Deploy from GitHub repo"
-4. Select your `DevanteIDE` repository
+### 1.1 Create Firebase Console Project
+1. Go to https://console.firebase.google.com
+2. Click "Create a project"
+3. Name your project (e.g., "aria-web-ide")
+4. Enable Google Analytics (optional)
+5. Click "Create project"
 
-### 1.2 Configure Railway Project
-1. Railway will detect your project structure
-2. Add the following environment variables in Railway dashboard:
-   ```
-   PORT=3001
-   FRONTEND_ORIGIN=https://your-vercel-app.vercel.app
-   OPENAI_API_KEY=your_openai_key
-   ANTHROPIC_API_KEY=your_anthropic_key
-   NVIDIA_API_KEY=your_nvidia_key
-   GROQ_API_KEY=your_groq_key
-   HUGGINGFACE_TOKEN=your_hf_token
-   GITHUB_TOKEN=your_github_token
-   ```
+### 1.2 Enable Required Services
+In Firebase Console, enable:
+- **Firestore Database** (Create database in production mode)
+- **Functions** (Enable Blaze plan for Node.js functions)
+- **Hosting** (Enable for static site hosting)
 
-### 1.3 Add ChromaDB Service
-1. In Railway project, click "+ New Service"
-2. Select "ChromaDB" from the database options
-3. Railway will provide a connection URL
-4. Add this URL to your backend environment variables as `CHROMA_URL`
+## Step 2: Initialize Firebase in Project
 
-### 1.4 Update Backend Configuration
-1. Once Railway deploys, you'll get a URL like: `https://your-app.railway.app`
-2. Copy this URL for the next step
-
-## Step 2: Deploy Frontend to Vercel
-
-### 2.1 Create Vercel Account
-1. Go to https://vercel.com
-2. Sign up with GitHub
-3. Click "Add New Project"
-
-### 2.2 Import Repository
-1. Select your `DevanteIDE` repository
-2. Vercel will detect the `vercel.json` configuration
-3. Configure the following:
-   - **Framework Preset**: Vite
-   - **Root Directory**: `frontend`
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-
-### 2.3 Add Environment Variables
-1. In Vercel project settings → Environment Variables
-2. Add:
-   ```
-   VITE_API_URL=https://your-railway-app.railway.app
-   ```
-
-### 2.4 Deploy
-1. Click "Deploy"
-2. Vercel will build and deploy your frontend
-3. You'll get a URL like: `https://your-app.vercel.app`
-
-### 2.5 Update Railway CORS
-1. Go back to Railway project
-2. Update `FRONTEND_ORIGIN` to your actual Vercel URL
-3. Railway will automatically redeploy
-
-## Step 3: Configure Socket.io for Production
-
-### 3.1 Update Backend Socket.io Configuration
-The backend server.js already has Socket.io configured with CORS. The Railway environment variable `FRONTEND_ORIGIN` will handle CORS automatically.
-
-### 3.2 Test WebSocket Connection
-1. Open your deployed Vercel app
-2. Open browser console
-3. Navigate to a file and check terminal connection
-4. WebSocket should connect to Railway backend
-
-## Step 4: Update GitHub Repository
-
-### 4.1 Push Configuration Files
-Make sure these files are committed to your GitHub repo:
-- `vercel.json`
-- `railway.json`
-- `backend/.env.example`
-- `frontend/src/api.js`
-- `frontend/vite.config.js` (updated)
-
-### 4.2 Push Changes
+### 2.1 Install Firebase CLI
 ```bash
-git add .
-git commit -m "Add deployment configuration for Vercel + Railway"
-git push origin main
+npm install -g firebase-tools
 ```
 
-## Step 5: Verify Deployment
-
-### 5.1 Check Backend Health
+### 2.2 Login to Firebase
 ```bash
-curl https://your-railway-app.railway.app/api/health
+firebase login
 ```
-Should return: `{"status":"ok","timestamp":"..."}`
 
-### 5.2 Check Frontend
-1. Open your Vercel URL
-2. Verify all features work:
-   - File operations
-   - Terminal
-   - AI chat
-   - Settings
+### 2.3 Initialize Firebase
+```bash
+cd "C:\Users\asusv\OneDrive\Desktop\Devante IDE\ARIA-Web-IDE"
+firebase init
+```
 
-## Troubleshooting
+Select:
+- **Functions**: Yes
+- **Hosting**: Yes
+- **Firestore**: Yes
+- **Use existing project**: Select your Firebase project
 
-### Frontend Can't Connect to Backend
-- Check `VITE_API_URL` in Vercel environment variables
-- Verify Railway backend is running
-- Check CORS settings in Railway (`FRONTEND_ORIGIN`)
+## Step 3: Configure Firebase Functions
 
-### WebSocket Connection Fails
-- Verify Socket.io is running on Railway
-- Check Railway logs for WebSocket errors
-- Ensure `FRONTEND_ORIGIN` matches Vercel URL exactly
+### 3.1 Install Dependencies
+```bash
+cd functions
+npm install
+```
 
-### ChromaDB Connection Issues
-- Verify ChromaDB service is running on Railway
-- Check ChromaDB connection URL in environment variables
-- Review Railway logs for ChromaDB errors
+### 3.2 Set Environment Variables
+In Firebase Console → Project Settings → Functions:
+```
+OPENAI_API_KEY=your_openai_key
+ANTHROPIC_API_KEY=your_anthropic_key
+NVIDIA_API_KEY=your_nvidia_key
+GROQ_API_KEY=your_groq_key
+HUGGINGFACE_TOKEN=your_hf_token
+GITHUB_TOKEN=your_github_token
+```
 
-### API Key Errors
-- Verify all API keys are set in Railway environment variables
-- Check keys are valid and not expired
-- Review backend logs for authentication errors
+### 3.3 Update Functions Code
+The `functions/index.js` file is already configured with:
+- Express.js server
+- All API endpoints from backend
+- CORS configuration
+- Firestore integration
+
+## Step 4: Build Frontend
+
+### 4.1 Install Frontend Dependencies
+```bash
+cd frontend
+npm install
+```
+
+### 4.2 Build for Production
+```bash
+npm run build
+```
+
+This creates the `frontend/dist` folder for Firebase Hosting.
+
+## Step 5: Deploy to Firebase
+
+### 5.1 Deploy Functions
+```bash
+firebase deploy --only functions
+```
+
+### 5.2 Deploy Hosting
+```bash
+firebase deploy --only hosting
+```
+
+### 5.3 Deploy Firestore Rules
+```bash
+firebase deploy --only firestore:rules
+```
+
+### 5.4 Deploy All at Once
+```bash
+firebase deploy
+```
+
+## Step 6: Configure Firestore Security Rules
+
+Update `firestore.rules` to match your security requirements. Current rules require authentication.
+
+## Step 7: Test Deployment
+
+### 7.1 Check Functions
+```bash
+firebase functions:log
+```
+
+### 7.2 Test API Endpoints
+Your Firebase Functions URL: `https://your-project-region.cloudfunctions.net/api`
+
+Test health check:
+```bash
+curl https://your-project-region.cloudfunctions.net/api/api/health
+```
+
+### 7.3 Test Hosting
+Your Firebase Hosting URL: `https://your-project.web.app`
 
 ## Architecture Overview
 
 ```
-User Browser (Vercel Static Site)
+User Browser (Firebase Hosting)
     ↓ HTTPS
-Vercel CDN (Frontend)
-    ↓ HTTPS (API calls)
-Railway (Backend + Socket.io)
+Firebase Functions (Express.js + API endpoints)
     ↓ Internal
-Railway ChromaDB (Vector Database)
+Firestore Database (NoSQL + Vector storage)
 ```
+
+## Firebase Free Tier Limits
+
+**Functions (Blaze Plan):**
+- 125,000 invocations/month
+- 40,000 GB-seconds/month
+- 10 GB network egress/month
+
+**Hosting:**
+- 10 GB/month bandwidth
+- Unlimited sites
+
+**Firestore:**
+- 50,000 reads/day
+- 20,000 writes/day
+- 20,000 deletes/day
+
+**Storage:**
+- 5 GB storage
 
 ## Cost Estimation
 
-**Vercel (Free Tier):**
-- 100GB bandwidth/month
-- Unlimited deployments
-- SSL certificate included
+**Free Tier:** Sufficient for development and small projects
+**Paid Tier:** Pay-as-you-go for scaling
 
-**Railway (Free Tier):**
-- $5 free credit/month
-- 512MB RAM
-- 1GB storage
-- Sufficient for development/small projects
+## Limitations with Firebase
 
-**Total Cost:** Free for development/small projects
+**Socket.io/WebSockets:**
+- Firebase Functions don't support persistent WebSocket connections
+- Terminal functionality will need to be re-implemented using:
+  - Firebase Realtime Database for terminal output
+  - Server-Sent Events (SSE) for real-time updates
+  - Or use a separate WebSocket service
 
-## Scaling
+**File System Access:**
+- Firebase Functions have limited file system access
+- File operations will use:
+  - Firebase Storage for file storage
+  - Firestore for file metadata
+  - Functions for file processing
 
-When you need to scale:
-1. **Vercel**: Upgrade to Pro plan for higher bandwidth
-2. **Railway**: Upgrade to paid plans for more RAM/CPU
-3. **ChromaDB**: Consider dedicated vector database (Pinecone, Weaviate)
+**ChromaDB:**
+- ChromaDB requires persistent storage
+- Alternative: Use Firestore for vector storage or migrate to dedicated vector DB
+
+## Migration Notes
+
+**Terminal/Socket.io:**
+The current Socket.io implementation won't work directly with Firebase Functions. Options:
+1. Use Firebase Realtime Database for terminal I/O
+2. Implement SSE (Server-Sent Events) in Functions
+3. Use a separate WebSocket service (like Pusher)
+
+**File Operations:**
+- Migrate from local file system to Firebase Storage
+- Update file operations to use Storage API
+- Keep file metadata in Firestore
+
+## Troubleshooting
+
+### Functions Deployment Fails
+- Check Firebase CLI version: `firebase --version`
+- Verify Node.js version: `node --version` (should be 18+)
+- Check functions logs: `firebase functions:log`
+
+### Hosting Deployment Fails
+- Ensure `frontend/dist` folder exists
+- Run `npm run build` in frontend directory
+- Check firebase.json hosting configuration
+
+### Firestore Permission Errors
+- Update firestore.rules to allow required operations
+- Check Firestore database is created
+- Verify Firestore indexes are deployed
+
+### API Key Errors
+- Verify environment variables are set in Firebase Console
+- Check Functions logs for authentication errors
+- Ensure API keys are valid
 
 ## Maintenance
 
 ### Regular Updates
-- Keep dependencies updated
-- Monitor Railway logs for errors
-- Check Vercel deployment status
+- Update Firebase CLI: `npm update -g firebase-tools`
+- Update Functions dependencies: `cd functions && npm update`
+- Monitor Firebase Console for usage
 
 ### Backups
-- Railway provides automatic backups
-- Export ChromaDB data regularly
-- Keep API keys secure
+- Firestore has automatic backups
+- Export Firestore data regularly
+- Keep API keys secure in Firebase Console
 
 ## Support
 
 For issues with:
-- **Vercel**: https://vercel.com/docs
-- **Railway**: https://docs.railway.app
-- **ChromaDB**: https://docs.trychroma.com
+- **Firebase**: https://firebase.google.com/docs
+- **Firebase Functions**: https://firebase.google.com/docs/functions
+- **Firestore**: https://firebase.google.com/docs/firestore
+- **Firebase Hosting**: https://firebase.google.com/docs/hosting

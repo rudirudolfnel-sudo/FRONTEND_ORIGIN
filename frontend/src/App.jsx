@@ -11,8 +11,8 @@ import {
   defineMonacoThemes,
 } from "./themes";
 
-// API URL configuration
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+// API URL configuration for Firebase Functions
+const API_URL = import.meta.env.VITE_API_URL || window.location.origin;
 
 // Layout components
 import MenuBar from "./components/MenuBar";
