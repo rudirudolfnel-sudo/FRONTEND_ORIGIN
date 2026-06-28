@@ -1,0 +1,321 @@
+@import "tailwindcss";
+
+/* ── Root typography ──────────────────────────────────────── */
+:root {
+    font-family:
+        "Inter",
+        system-ui,
+        -apple-system,
+        sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: #080d1a;
+    color: #e2eaff;
+    overflow: hidden;
+    user-select: none;
+}
+
+/* Allow text selection inside editor and terminal areas */
+.allow-select,
+.xterm,
+.monaco-editor,
+textarea,
+input {
+    user-select: text !important;
+}
+
+/* ── Typography classes ───────────────────────────────────── */
+.font-display {
+    font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.font-mono {
+    font-family:
+        "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+}
+
+/* ── Scrollbar styling ────────────────────────────────────── */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb, #1e3060);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-hover, #2a4080);
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* ── Glow animations ──────────────────────────────────────── */
+@keyframes glow-pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.6;
+    }
+}
+
+@keyframes scan-line {
+    0% {
+        transform: translateY(-100%);
+    }
+    100% {
+        transform: translateY(100vh);
+    }
+}
+
+@keyframes float {
+    0%,
+    100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+@keyframes spin-slow {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% center;
+    }
+    100% {
+        background-position: 200% center;
+    }
+}
+
+@keyframes cursor-blink {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0;
+    }
+}
+
+/* ── Utility classes ──────────────────────────────────────── */
+.animate-float {
+    animation: float 3s ease-in-out infinite;
+}
+.animate-glow {
+    animation: glow-pulse 2s ease-in-out infinite;
+}
+.animate-spin-slow {
+    animation: spin-slow 4s linear infinite;
+}
+.animate-fade-in-up {
+    animation: fade-in-up 0.4s ease-out forwards;
+}
+
+.shimmer-text {
+    background: linear-gradient(
+        90deg,
+        currentColor 25%,
+        white 50%,
+        currentColor 75%
+    );
+    background-size: 200% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 3s linear infinite;
+}
+
+/* ── Glass morphism ───────────────────────────────────────── */
+.glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.glass-hover:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* ── Monaco editor overrides ──────────────────────────────── */
+.monaco-editor .margin {
+    background: transparent !important;
+}
+
+.monaco-editor,
+.monaco-editor-background {
+    background: transparent !important;
+}
+
+/* ── xterm overrides ──────────────────────────────────────── */
+.xterm {
+    height: 100%;
+    padding: 4px 8px;
+}
+
+.xterm-viewport {
+    overflow-y: auto !important;
+}
+
+.xterm-screen {
+    height: 100%;
+}
+
+/* ── Context menus / dropdowns ────────────────────────────── */
+.devante-dropdown {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+/* ── Tab close button ─────────────────────────────────────── */
+.tab-item .tab-close {
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.tab-item:hover .tab-close,
+.tab-item.active .tab-close {
+    opacity: 1;
+}
+
+/* ── Activity bar tooltip ─────────────────────────────────── */
+.activity-tooltip {
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+/* ── Resizer handles ──────────────────────────────────────── */
+.resize-handle-x {
+    cursor: col-resize;
+    transition: background 0.15s;
+}
+
+.resize-handle-y {
+    cursor: row-resize;
+    transition: background 0.15s;
+}
+
+.resize-handle-x:hover,
+.resize-handle-x:active,
+.resize-handle-y:hover,
+.resize-handle-y:active {
+    background: var(--accent, #38bdf8) !important;
+    opacity: 0.6;
+}
+
+/* ── Focus styles ─────────────────────────────────────────── */
+*:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring, 0 0 0 2px rgba(56, 189, 248, 0.4));
+}
+
+/* ── Settings panel ───────────────────────────────────────── */
+.settings-input {
+    transition:
+        border-color 0.15s,
+        box-shadow 0.15s;
+}
+
+.settings-input:focus {
+    border-color: var(--accent, #38bdf8);
+    box-shadow: var(--focus-ring, 0 0 0 2px rgba(56, 189, 248, 0.2));
+}
+
+/* ── Range slider styling ─────────────────────────────────── */
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-track {
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent, #38bdf8);
+    box-shadow: 0 0 6px var(--accent-glow, rgba(56, 189, 248, 0.5));
+    margin-top: -5px;
+}
+
+/* ── Toggle switch ────────────────────────────────────────── */
+.toggle-switch {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.toggle-switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: white;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.toggle-switch.on::after {
+    transform: translateX(16px);
+}
+
+/* ── Git Blame Inline ────────────────────────────────────────── */
+.git-blame-inline {
+    color: #8b949e;
+    font-size: 11px;
+    padding-left: 20px;
+    font-style: italic;
+    opacity: 0.7;
+}
+
+.git-blame-decoration {
+    margin-left: 10px;
+}
